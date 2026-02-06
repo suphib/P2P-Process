@@ -58,6 +58,10 @@ export class AuthService {
       throw new UnauthorizedException('Ungültige Anmeldedaten');
     }
 
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Bitte melden Sie sich mit Google an');
+    }
+
     const passwordValid = await argon2.verify(user.passwordHash, dto.password);
     if (!passwordValid) {
       throw new UnauthorizedException('Ungültige Anmeldedaten');
@@ -81,6 +85,7 @@ export class AuthService {
         lastName: user.lastName,
         role: user.role,
         isActive: user.isActive,
+        avatarUrl: user.avatarUrl ?? null,
         createdAt: user.createdAt.toISOString(),
         updatedAt: user.updatedAt.toISOString(),
       },
@@ -109,7 +114,86 @@ export class AuthService {
       data: { refreshToken: refreshTokenHash },
     });
 
-    return tokens;
+    return {
+      ...tokens,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isActive: user.isActive,
+        avatarUrl: user.avatarUrl ?? null,
+        createdAt: user.createdAt.toISOString(),
+        updatedAt: user.updatedAt.toISOString(),
+      },
+    };
+  }
+
+  async validateGoogleUser(googleProfile: {
+    googleId: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+  }) {
+    let user = await this.prisma.user.findUnique({
+      where: { googleId: googleProfile.googleId },
+    });
+
+    if (!user) {
+      user = await this.prisma.user.findUnique({
+        where: { email: googleProfile.email },
+      });
+
+      if (user) {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: {
+            googleId: googleProfile.googleId,
+            avatarUrl: googleProfile.avatarUrl,
+          },
+        });
+      } else {
+        user = await this.prisma.user.create({
+          data: {
+            email: googleProfile.email,
+            googleId: googleProfile.googleId,
+            firstName: googleProfile.firstName,
+            lastName: googleProfile.lastName,
+            avatarUrl: googleProfile.avatarUrl,
+          },
+        });
+      }
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException('Konto ist deaktiviert');
+    }
+
+    const tokens = await this.generateTokens(user.id, user.email, user.role);
+
+    const refreshTokenHash = await argon2.hash(tokens.refreshToken);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { refreshToken: refreshTokenHash },
+    });
+
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isActive: user.isActive,
+        avatarUrl: user.avatarUrl ?? null,
+        createdAt: user.createdAt.toISOString(),
+        updatedAt: user.updatedAt.toISOString(),
+      },
+    };
   }
 
   async logout(userId: string) {

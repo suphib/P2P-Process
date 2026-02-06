@@ -14,6 +14,7 @@ describe('AuthService', () => {
   const mockPrisma = {
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
     },
@@ -156,6 +157,18 @@ describe('AuthService', () => {
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
     });
 
+    it('should throw UnauthorizedException for OAuth-only user (no password)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'uuid-1',
+        email: loginDto.email,
+        passwordHash: null,
+        googleId: 'google-123',
+        isActive: true,
+      });
+
+      await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+    });
+
     it('should store hashed refresh token in database', async () => {
       const passwordHash = await argon2.hash(loginDto.password);
       mockPrisma.user.findUnique.mockResolvedValue({
@@ -188,16 +201,20 @@ describe('AuthService', () => {
   });
 
   describe('refreshTokens', () => {
-    it('should return new tokens for valid refresh token', async () => {
+    it('should return new tokens and user for valid refresh token', async () => {
       const refreshToken = 'valid-refresh-token';
       const hashedRefresh = await argon2.hash(refreshToken);
 
       mockPrisma.user.findUnique.mockResolvedValue({
         id: 'uuid-1',
         email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
         role: 'CLERK',
         refreshToken: hashedRefresh,
         isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
       mockJwtService.signAsync
         .mockResolvedValueOnce('new-access-token')
@@ -208,6 +225,7 @@ describe('AuthService', () => {
 
       expect(result.accessToken).toBe('new-access-token');
       expect(result.refreshToken).toBe('new-refresh-token');
+      expect(result.user.email).toBe('test@example.com');
     });
 
     it('should throw UnauthorizedException for invalid refresh token', async () => {
@@ -232,6 +250,129 @@ describe('AuthService', () => {
       });
 
       await expect(service.refreshTokens('uuid-1', 'any-token')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+  });
+
+  describe('validateGoogleUser', () => {
+    const googleProfile = {
+      googleId: 'google-123',
+      email: 'google@example.com',
+      firstName: 'Google',
+      lastName: 'User',
+      avatarUrl: 'https://photo.url/pic.jpg',
+    };
+
+    it('should create a new user if not found by googleId or email', async () => {
+      mockPrisma.user.findUnique
+        .mockResolvedValueOnce(null)  // findUnique by googleId
+        .mockResolvedValueOnce(null); // findUnique by email
+      const newUser = {
+        id: 'uuid-new',
+        ...googleProfile,
+        role: 'CLERK',
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      mockPrisma.user.create.mockResolvedValue(newUser);
+      mockJwtService.signAsync
+        .mockResolvedValueOnce('access-token')
+        .mockResolvedValueOnce('refresh-token');
+      mockPrisma.user.update.mockResolvedValue({});
+
+      const result = await service.validateGoogleUser(googleProfile);
+
+      expect(mockPrisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: googleProfile.email,
+            googleId: googleProfile.googleId,
+            firstName: googleProfile.firstName,
+            lastName: googleProfile.lastName,
+          }),
+        }),
+      );
+      expect(result.accessToken).toBe('access-token');
+      expect(result.refreshToken).toBe('refresh-token');
+    });
+
+    it('should link Google account to existing user found by email', async () => {
+      const existingUser = {
+        id: 'uuid-existing',
+        email: googleProfile.email,
+        passwordHash: 'some-hash',
+        googleId: null,
+        role: 'CLERK',
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      mockPrisma.user.findUnique
+        .mockResolvedValueOnce(null)         // findUnique by googleId
+        .mockResolvedValueOnce(existingUser); // findUnique by email
+      mockPrisma.user.update.mockResolvedValue({
+        ...existingUser,
+        googleId: googleProfile.googleId,
+        avatarUrl: googleProfile.avatarUrl,
+      });
+      mockJwtService.signAsync
+        .mockResolvedValueOnce('access-token')
+        .mockResolvedValueOnce('refresh-token');
+
+      const result = await service.validateGoogleUser(googleProfile);
+
+      expect(mockPrisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: existingUser.id },
+          data: expect.objectContaining({
+            googleId: googleProfile.googleId,
+            avatarUrl: googleProfile.avatarUrl,
+          }),
+        }),
+      );
+      expect(result.accessToken).toBe('access-token');
+    });
+
+    it('should return tokens for existing user found by googleId', async () => {
+      const existingUser = {
+        id: 'uuid-existing',
+        email: googleProfile.email,
+        googleId: googleProfile.googleId,
+        role: 'CLERK',
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        firstName: 'Google',
+        lastName: 'User',
+      };
+      mockPrisma.user.findUnique.mockResolvedValueOnce(existingUser);
+      mockJwtService.signAsync
+        .mockResolvedValueOnce('access-token')
+        .mockResolvedValueOnce('refresh-token');
+      mockPrisma.user.update.mockResolvedValue({});
+
+      const result = await service.validateGoogleUser(googleProfile);
+
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+      expect(result.accessToken).toBe('access-token');
+      expect(result.user.email).toBe(googleProfile.email);
+    });
+
+    it('should throw UnauthorizedException for deactivated user', async () => {
+      const inactiveUser = {
+        id: 'uuid-inactive',
+        email: googleProfile.email,
+        googleId: googleProfile.googleId,
+        role: 'CLERK',
+        isActive: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      mockPrisma.user.findUnique.mockResolvedValueOnce(inactiveUser);
+
+      await expect(service.validateGoogleUser(googleProfile)).rejects.toThrow(
         UnauthorizedException,
       );
     });
