@@ -1,0 +1,37 @@
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  APPROVER = 'APPROVER',
+  CLERK = 'CLERK',
+  VIEWER = 'VIEWER',
+}
+
+export enum InvoiceStatus {
+  UPLOADED = 'UPLOADED',
+  EXTRACTING = 'EXTRACTING',
+  EXTRACTED = 'EXTRACTED',
+  VALIDATED = 'VALIDATED',
+  MATCHED = 'MATCHED',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  PAID = 'PAID',
+}
+
+export enum PurchaseOrderStatus {
+  ACTIVE = 'ACTIVE',
+  PARTIALLY_MATCHED = 'PARTIALLY_MATCHED',
+  FULLY_MATCHED = 'FULLY_MATCHED',
+  CLOSED = 'CLOSED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum MatchType {
+  TWO_WAY = 'TWO_WAY',
+}
+
+export enum MatchStatus {
+  PENDING = 'PENDING',
+  AUTO_APPROVED = 'AUTO_APPROVED',
+  NEEDS_REVIEW = 'NEEDS_REVIEW',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}

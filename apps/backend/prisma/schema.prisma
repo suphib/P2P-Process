@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  APPROVER
+  CLERK
+  VIEWER
+}
+
+enum InvoiceStatus {
+  UPLOADED
+  EXTRACTING
+  EXTRACTED
+  VALIDATED
+  MATCHED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum PurchaseOrderStatus {
+  ACTIVE
+  PARTIALLY_MATCHED
+  FULLY_MATCHED
+  CLOSED
+  CANCELLED
+}
+
+enum MatchType {
+  TWO_WAY
+}
+
+enum MatchStatus {
+  PENDING
+  AUTO_APPROVED
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         UserRole @default(CLERK)
+  refreshToken String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  invoices     Invoice[]
+  matchResults MatchResult[]
+  auditLogs    AuditLog[]
+}
+
+model Invoice {
+  id                String        @id @default(uuid())
+  invoiceNumber     String?
+  supplierName      String?
+  supplierVatId     String?
+  invoiceDate       DateTime?
+  dueDate           DateTime?
+  currency          String        @default("EUR")
+  netAmount         Decimal?      @db.Decimal(12, 2)
+  vatAmount         Decimal?      @db.Decimal(12, 2)
+  grossAmount       Decimal?      @db.Decimal(12, 2)
+  vatRate           Float?
+  status            InvoiceStatus @default(UPLOADED)
+  filePath          String
+  fileName          String
+  fileSize          Int
+  mimeType          String
+  pageCount         Int?
+  rawExtractionJson Json?
+  confidence        Float?
+  notes             String?
+  uploadedById      String
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  uploadedBy   User               @relation(fields: [uploadedById], references: [id])
+  lineItems    InvoiceLineItem[]
+  matchResults MatchResult[]
+  auditLogs    AuditLog[]
+
+  @@index([status])
+  @@index([supplierName])
+  @@index([invoiceNumber])
+}
+
+model InvoiceLineItem {
+  id            String  @id @default(uuid())
+  invoiceId     String
+  position      Int
+  description   String
+  quantity      Decimal @db.Decimal(12, 3)
+  unit          String?
+  unitPrice     Decimal @db.Decimal(12, 2)
+  totalPrice    Decimal @db.Decimal(12, 2)
+  articleNumber String?
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model PurchaseOrder {
+  id            String              @id @default(uuid())
+  poNumber      String              @unique
+  supplierName  String
+  supplierVatId String?
+  orderDate     DateTime?
+  expectedDate  DateTime?
+  currency      String              @default("EUR")
+  totalAmount   Decimal             @db.Decimal(12, 2)
+  status        PurchaseOrderStatus @default(ACTIVE)
+  department    String?
+  costCenter    String?
+  budgetCode    String?
+  sourceFile    String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  lineItems    PurchaseOrderLineItem[]
+  matchResults MatchResult[]
+
+  @@index([supplierName])
+  @@index([poNumber])
+}
+
+model PurchaseOrderLineItem {
+  id              String  @id @default(uuid())
+  purchaseOrderId String
+  position        Int
+  description     String
+  quantity        Decimal @db.Decimal(12, 3)
+  unit            String?
+  unitPrice       Decimal @db.Decimal(12, 2)
+  totalPrice      Decimal @db.Decimal(12, 2)
+  articleNumber   String?
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseOrderId])
+}
+
+model MatchResult {
+  id              String      @id @default(uuid())
+  invoiceId       String
+  purchaseOrderId String
+  matchType       MatchType   @default(TWO_WAY)
+  status          MatchStatus @default(PENDING)
+
+  overallScore  Int
+  priceMatch    Int
+  quantityMatch Int
+  supplierMatch Int
+
+  priceDifference    Decimal? @db.Decimal(12, 2)
+  quantityDifference Decimal? @db.Decimal(12, 2)
+
+  toleranceExceeded    Boolean @default(false)
+  incotermViolation    Boolean @default(false)
+  freightLimitExceeded Boolean @default(false)
+  taxMismatch          Boolean @default(false)
+  discountMismatch     Boolean @default(false)
+  currencyDiff         Decimal? @db.Decimal(12, 4)
+
+  lineItemMatches  Json?
+  discrepancyNotes String?
+
+  approvedById String?
+  approvalNote String?
+  approvedAt   DateTime?
+
+  isManualCorrection Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invoice       Invoice       @relation(fields: [invoiceId], references: [id])
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  approvedBy    User?         @relation(fields: [approvedById], references: [id])
+
+  @@unique([invoiceId, purchaseOrderId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  invoiceId String?
+  action    String
+  oldValue  Json?
+  newValue  Json?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  invoice Invoice? @relation(fields: [invoiceId], references: [id])
+
+  @@index([userId])
+  @@index([invoiceId])
+  @@index([action])
+  @@index([createdAt])
+}
