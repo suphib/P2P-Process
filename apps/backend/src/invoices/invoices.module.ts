@@ -7,10 +7,12 @@ import { v4 as uuid } from 'uuid';
 import { InvoicesService } from './invoices.service';
 import { InvoicesController } from './invoices.controller';
 import { OcrModule } from '../ocr/ocr.module';
+import { ExcelModule } from '../excel/excel.module';
 
 @Module({
   imports: [
     OcrModule,
+    ExcelModule,
     MulterModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -25,8 +27,16 @@ import { OcrModule } from '../ocr/ocr.module';
           fileSize: configService.get('MAX_FILE_SIZE', 10485760),
         },
         fileFilter: (_req: any, file: any, cb: any) => {
-          if (file.mimetype !== 'application/pdf') {
-            return cb(new Error('Nur PDF-Dateien sind erlaubt'), false);
+          const allowed = [
+            'application/pdf',
+            'text/csv',
+            'text/plain',
+            'application/csv',
+            'application/rtf',
+            'text/rtf',
+          ];
+          if (!allowed.includes(file.mimetype)) {
+            return cb(new Error('Nur PDF- oder CSV-Dateien sind erlaubt'), false);
           }
           cb(null, true);
         },

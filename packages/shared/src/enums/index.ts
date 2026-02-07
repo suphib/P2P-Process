@@ -14,6 +14,7 @@ export enum InvoiceStatus {
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
   PAID = 'PAID',
+  ARCHIVED = 'ARCHIVED',
 }
 
 export enum PurchaseOrderStatus {
@@ -22,6 +23,7 @@ export enum PurchaseOrderStatus {
   FULLY_MATCHED = 'FULLY_MATCHED',
   CLOSED = 'CLOSED',
   CANCELLED = 'CANCELLED',
+  ARCHIVED = 'ARCHIVED',
 }
 
 export enum MatchType {

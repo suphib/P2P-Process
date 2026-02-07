@@ -3,16 +3,16 @@ import {
   Post,
   Get,
   Delete,
+  Patch,
   Param,
   Query,
+  Body,
   UploadedFile,
   UseInterceptors,
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PurchaseOrdersService } from './purchase-orders.service';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from '@p2p/shared';
 
 @Controller('purchase-orders')
 export class PurchaseOrdersController {
@@ -51,8 +51,19 @@ export class PurchaseOrdersController {
     return this.purchaseOrdersService.findOne(id);
   }
 
+  @Post('bulk/delete')
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!ids?.length) throw new BadRequestException('Keine IDs angegeben');
+    return this.purchaseOrdersService.bulkDelete(ids);
+  }
+
+  @Patch('bulk/archive')
+  async bulkArchive(@Body('ids') ids: string[]) {
+    if (!ids?.length) throw new BadRequestException('Keine IDs angegeben');
+    return this.purchaseOrdersService.bulkArchive(ids);
+  }
+
   @Delete(':id')
-  @Roles(UserRole.ADMIN)
   async remove(@Param('id') id: string) {
     return this.purchaseOrdersService.remove(id);
   }

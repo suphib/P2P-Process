@@ -11,7 +11,11 @@ export class PurchaseOrdersService {
   ) {}
 
   async uploadExcel(file: Express.Multer.File) {
-    const parsed = await this.excelService.parseExcel(file.path);
+    const isCsv = file.originalname.toLowerCase().endsWith('.csv') ||
+      file.mimetype === 'text/csv';
+    const parsed = isCsv
+      ? await this.excelService.parseCsv(file.path)
+      : await this.excelService.parseExcel(file.path);
     const results: { created: number; skipped: number; errors: string[] } = {
       created: 0,
       skipped: 0,
@@ -30,18 +34,40 @@ export class PurchaseOrdersService {
           continue;
         }
 
+        const parseDate = (d?: string) => {
+          if (!d) return null;
+          // Handle DD.MM.YY or DD.MM.YYYY
+          const m = d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+          if (m) {
+            const year = m[3].length === 2 ? 2000 + parseInt(m[3]) : parseInt(m[3]);
+            return new Date(year, parseInt(m[2]) - 1, parseInt(m[1]));
+          }
+          return new Date(d);
+        };
+
         await this.prisma.purchaseOrder.create({
           data: {
             poNumber: po.poNumber,
             supplierName: po.supplierName,
             supplierVatId: po.supplierVatId,
-            orderDate: po.orderDate ? new Date(po.orderDate) : null,
-            expectedDate: po.expectedDate ? new Date(po.expectedDate) : null,
+            orderDate: parseDate(po.orderDate),
+            expectedDate: parseDate(po.expectedDate),
             currency: po.currency,
             totalAmount: po.totalAmount,
             department: po.department,
             costCenter: po.costCenter,
+            costCarrier: po.costCarrier,
             budgetCode: po.budgetCode,
+            budgetYear: po.budgetYear,
+            incoterms: po.incoterms,
+            freightRule: po.freightRule,
+            paymentTerms: po.paymentTerms,
+            discountDays: po.discountDays,
+            discountPct: po.discountPct,
+            contactPerson: po.contactPerson,
+            frameworkContract: po.frameworkContract,
+            approvedBy: po.approvedBy,
+            advancePayment: po.advancePayment,
             sourceFile: file.originalname,
             lineItems: {
               create: po.lineItems.map((item) => ({
@@ -52,6 +78,15 @@ export class PurchaseOrdersService {
                 unitPrice: item.unitPrice,
                 totalPrice: item.totalPrice,
                 articleNumber: item.articleNumber,
+                vatRate: item.vatRate,
+                discountPct: item.discountPct,
+                warehouse: item.warehouse,
+                customsTariff: item.customsTariff,
+                countryOfOrigin: item.countryOfOrigin,
+                hazardous: item.hazardous,
+                warrantyMonths: item.warrantyMonths,
+                glAccount: item.glAccount,
+                packagingAllowed: item.packagingAllowed,
               })),
             },
           },
@@ -81,6 +116,9 @@ export class PurchaseOrdersService {
     const where: Prisma.PurchaseOrderWhereInput = {};
     if (query.status) {
       where.status = query.status as PurchaseOrderStatus;
+    } else {
+      // Hide archived by default
+      where.status = { not: PurchaseOrderStatus.ARCHIVED };
     }
     if (query.supplier) {
       where.supplierName = { contains: query.supplier, mode: 'insensitive' };
@@ -120,6 +158,21 @@ export class PurchaseOrdersService {
     }
 
     return po;
+  }
+
+  async bulkDelete(ids: string[]) {
+    const result = await this.prisma.purchaseOrder.deleteMany({
+      where: { id: { in: ids } },
+    });
+    return { deleted: result.count };
+  }
+
+  async bulkArchive(ids: string[]) {
+    const result = await this.prisma.purchaseOrder.updateMany({
+      where: { id: { in: ids } },
+      data: { status: PurchaseOrderStatus.ARCHIVED },
+    });
+    return { archived: result.count };
   }
 
   async remove(id: string) {

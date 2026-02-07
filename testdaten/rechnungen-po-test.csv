@@ -1,0 +1,12 @@
+Rechnungs_ID;PO_Referenz;Lieferant;Pos;Artikel_Nr;Beschreibung;Menge;Einheit;Einzelpreis_Netto;Waehrung;Rabatt_Prozent;Steuersatz;Gesamt_Netto_Position;Zusatzkosten_Typ;Zusatzkosten_Betrag
+INV-001;PO-8821;TechCorp GmbH;10;SRB-99;Schwerlastregal Typ B;2;Stk;450,00;EUR;0;19;900,00;Logistik-Pauschale;45,00
+INV-001;PO-8821;TechCorp GmbH;20;MON-ST;Montage-Kit;2;Set;25,50;EUR;10;19;45,90;None;0,00
+INV-002;PO-8822;TechCorp GmbH;10;IT-NB-05;Laptop Pro 16 (OCR-Fehler: Lapt0p);5;Stk;1362,50;USD;0;19;6812,50;None;0,00
+INV-003;PO-8823;OfficeDesign;10;CH-ERG-01;Aero Ergonomic Chair;10;Stk;349,00;EUR;15;19;2966,50;Zollabwicklung;120,00
+INV-004;PO-8824;CleanSolutions;10;CHEM-X;Industriereiniger 5L;50;Kan;15,00;EUR;0;19;750,00;Gefahrengut-Zuschlag;25,00
+INV-005;PO-8825;SafetyFirst;10;SAFE-01;Schutzbrille UV Standard;80;Stk;5,50;EUR;10;19;396,00;None;0,00
+INV-006;PO-8826;BuildMaster;10;PR-88;Laserdrucker S3;2;Stk;890,00;EUR;0;7;1780,00;Express-Versand;30,00
+INV-007;PO-8827;Global-IT;10;CAB-66;HDMI Kabel 5m Gold;200;Stk;8,20;EUR;15;19;1394,00;Sonderrabatt;-15,00
+INV-008;PO-8828;BuildMaster;10;TOOL-09;Akkuschrauber V18 Set;4;Stk;185,00;EUR;5;0;703,00;Bearbeitungsgebuehr;50,00
+INV-009;PO-8829;LightWay;10;LED-PAN-60;LED Panel 60x60;12;Stk;65,00;EUR;10;19;702,00;Anzahlung-Abzug;-200,00
+INV-010;PO-8821;TechCorp GmbH;10;SRB-99;Schwerlastregal Typ B;2;Stk;450,00;EUR;0;19;900,00;None;0,00

@@ -71,7 +71,18 @@ export interface PurchaseOrder {
   status: PurchaseOrderStatus;
   department: string | null;
   costCenter: string | null;
+  costCarrier: string | null;
   budgetCode: string | null;
+  budgetYear: number | null;
+  incoterms: string | null;
+  freightRule: string | null;
+  paymentTerms: string | null;
+  discountDays: number | null;
+  discountPct: number | null;
+  contactPerson: string | null;
+  frameworkContract: string | null;
+  approvedBy: string | null;
+  advancePayment: boolean | null;
   sourceFile: string | null;
   lineItems: PurchaseOrderLineItem[];
   createdAt: string;
@@ -88,6 +99,15 @@ export interface PurchaseOrderLineItem {
   unitPrice: number;
   totalPrice: number;
   articleNumber: string | null;
+  vatRate: string | null;
+  discountPct: string | null;
+  warehouse: string | null;
+  customsTariff: string | null;
+  countryOfOrigin: string | null;
+  hazardous: boolean | null;
+  warrantyMonths: number | null;
+  glAccount: string | null;
+  packagingAllowed: boolean | null;
 }
 
 export interface MatchResult {

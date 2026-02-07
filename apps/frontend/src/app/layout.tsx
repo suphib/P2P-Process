@@ -6,9 +6,9 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'P2P Procure-to-Pay',
+  title: 'MatchInvoice',
   description:
-    'Automated procure-to-pay process management with invoice processing, purchase order matching, and approval workflows.',
+    'Automated invoice processing, purchase order matching, and approval workflows.',
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="de" suppressHydrationWarning>
       <body className={inter.className}>
         <Providers>{children}</Providers>
       </body>

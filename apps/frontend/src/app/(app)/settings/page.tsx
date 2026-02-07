@@ -2,12 +2,13 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
-import { User, Mail, Shield, Calendar, Settings } from 'lucide-react';
+import { User, Mail, Shield, Calendar, Palette } from 'lucide-react';
+import { ThemeSelector } from '@/components/common/theme-selector';
 
 const roleLabels: Record<string, string> = {
   ADMIN: 'Administrator',
@@ -40,13 +41,6 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <div>
-        <h2 className="text-xl font-semibold">Einstellungen</h2>
-        <p className="text-sm text-muted-foreground">
-          Verwalten Sie Ihr Profil und Ihre Einstellungen
-        </p>
-      </div>
-
       {/* User Profile */}
       <Card>
         <CardHeader>
@@ -58,6 +52,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
+              {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={`${user.firstName} ${user.lastName}`} />}
               <AvatarFallback className="text-lg">{initials}</AvatarFallback>
             </Avatar>
             <div>
@@ -116,27 +111,19 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Future Settings Placeholder */}
+      {/* Appearance */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            Anwendungseinstellungen
+            <Palette className="h-5 w-5" />
+            Erscheinungsbild
           </CardTitle>
           <CardDescription>
-            Weitere Einstellungen werden in zukünftigen Versionen verfügbar sein.
+            Wählen Sie ein Theme für die Anwendung
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-center py-8 text-muted-foreground">
-            <div className="text-center space-y-2">
-              <Settings className="h-12 w-12 mx-auto opacity-20" />
-              <p className="text-sm">
-                Benachrichtigungen, Sprache, Erscheinungsbild und weitere
-                Einstellungen sind in Planung.
-              </p>
-            </div>
-          </div>
+          <ThemeSelector />
         </CardContent>
       </Card>
     </div>

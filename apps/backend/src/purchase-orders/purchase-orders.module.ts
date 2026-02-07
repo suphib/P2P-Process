@@ -28,9 +28,14 @@ import { ExcelModule } from '../excel/excel.module';
           const allowed = [
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'application/vnd.ms-excel',
+            'text/csv',
+            'text/plain',
+            'application/csv',
+            'application/rtf',
+            'text/rtf',
           ];
           if (!allowed.includes(file.mimetype)) {
-            return cb(new Error('Nur Excel-Dateien (.xlsx) sind erlaubt'), false);
+            return cb(new Error('Nur Excel- (.xlsx) oder CSV-Dateien (.csv) sind erlaubt'), false);
           }
           cb(null, true);
         },

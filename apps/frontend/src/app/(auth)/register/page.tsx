@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { UserPlus } from 'lucide-react';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -71,12 +72,19 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl text-center">Registrieren</CardTitle>
-        <CardDescription className="text-center">
-          Erstellen Sie ein neues Konto
-        </CardDescription>
+    <Card className="overflow-hidden">
+      <CardHeader className="space-y-4 pb-2">
+        <div className="flex justify-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <UserPlus className="h-8 w-8 text-primary" />
+          </div>
+        </div>
+        <div className="space-y-1">
+          <CardTitle className="text-2xl text-center">Registrieren</CardTitle>
+          <CardDescription className="text-center">
+            Erstellen Sie ein neues Konto
+          </CardDescription>
+        </div>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">

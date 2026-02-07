@@ -234,6 +234,7 @@ export default function InvoiceDetailPage() {
     });
   };
 
+  const isCsvImport = invoice?.mimeType?.includes('csv') || invoice?.fileName?.toLowerCase().endsWith('.csv');
   const pdfUrl = invoice ? `${API_BASE}/invoices/${id}/file` : '';
 
   if (isLoading) {
@@ -554,7 +555,7 @@ export default function InvoiceDetailPage() {
       )}
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 sticky bottom-0 bg-background pt-4 border-t">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-2 sticky bottom-0 bg-background pt-4 border-t">
         {hasChanges && (
           <Button onClick={handleSave} disabled={isSaving}>
             <Save className="mr-2 h-4 w-4" />
@@ -583,10 +584,12 @@ export default function InvoiceDetailPage() {
             <TooltipContent>Ctrl+R</TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <Button variant="outline" onClick={handleReExtract}>
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Erneut extrahieren
-        </Button>
+        {!isCsvImport && (
+          <Button variant="outline" onClick={handleReExtract}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Erneut extrahieren
+          </Button>
+        )}
         <Button variant="outline" onClick={handleRunMatching}>
           <GitCompare className="mr-2 h-4 w-4" />
           Matching starten
@@ -601,37 +604,52 @@ export default function InvoiceDetailPage() {
       <div className="relative h-full">
         {formContent}
 
-        {/* Floating PDF toggle */}
-        <button
-          onClick={() => setShowPdf(!showPdf)}
-          className="fixed bottom-20 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
-        >
-          {showPdf ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-        </button>
+        {!isCsvImport && (
+          <>
+            {/* Floating PDF toggle */}
+            <button
+              onClick={() => setShowPdf(!showPdf)}
+              className="fixed bottom-20 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
+            >
+              {showPdf ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
 
-        {/* PDF overlay on mobile */}
-        {showPdf && (
-          <div className="fixed inset-0 z-30 bg-background">
-            <div className="flex h-full flex-col">
-              <div className="flex items-center justify-between border-b p-3">
-                <h3 className="font-medium">PDF Vorschau</h3>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setShowPdf(false)}
-                >
-                  <XCircle className="h-5 w-5" />
-                </Button>
+            {/* PDF overlay on mobile */}
+            {showPdf && (
+              <div className="fixed inset-0 z-30 bg-background">
+                <div className="flex h-full flex-col">
+                  <div className="flex items-center justify-between border-b p-3">
+                    <h3 className="font-medium">PDF Vorschau</h3>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowPdf(false)}
+                    >
+                      <XCircle className="h-5 w-5" />
+                    </Button>
+                  </div>
+                  {pdfViewer}
+                </div>
               </div>
-              {pdfViewer}
-            </div>
-          </div>
+            )}
+          </>
         )}
       </div>
     );
   }
 
-  // Desktop split-screen layout
+  // Desktop: CSV imports get full-width form, PDFs get split-screen
+  if (isCsvImport) {
+    return (
+      <div className="h-[calc(100vh-7rem)] overflow-y-auto">
+        <div className="max-w-4xl mx-auto">
+          {formContent}
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop split-screen layout (PDF)
   return (
     <div className="flex h-[calc(100vh-7rem)] gap-4">
       {/* PDF Viewer - Left */}

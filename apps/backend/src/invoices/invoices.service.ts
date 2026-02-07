@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { OcrService } from '../ocr/ocr.service';
+import { ExcelService } from '../excel/excel.service';
 import { InvoiceStatus, Prisma } from '@prisma/client';
 
 @Injectable()
@@ -8,6 +9,7 @@ export class InvoicesService {
   constructor(
     private prisma: PrismaService,
     private ocrService: OcrService,
+    private excelService: ExcelService,
   ) {}
 
   async upload(file: Express.Multer.File, userId: string) {
@@ -43,6 +45,8 @@ export class InvoicesService {
     const where: Prisma.InvoiceWhereInput = {};
     if (query.status) {
       where.status = query.status as InvoiceStatus;
+    } else {
+      where.status = { not: InvoiceStatus.ARCHIVED };
     }
     if (query.supplier) {
       where.supplierName = { contains: query.supplier, mode: 'insensitive' };
@@ -120,6 +124,72 @@ export class InvoicesService {
     }
 
     return updated;
+  }
+
+  async uploadCsv(file: Express.Multer.File, userId: string) {
+    const parsed = await this.excelService.parseCsvInvoices(file.path);
+
+    if (parsed.length === 0) {
+      throw new NotFoundException('Keine Rechnungen in der CSV-Datei gefunden');
+    }
+
+    const created = [];
+
+    for (const inv of parsed) {
+      const invoice = await this.prisma.invoice.create({
+        data: {
+          invoiceNumber: inv.invoiceNumber,
+          supplierName: inv.supplierName,
+          currency: inv.currency,
+          netAmount: inv.netAmount,
+          vatAmount: inv.vatAmount,
+          grossAmount: inv.grossAmount,
+          vatRate: inv.vatRate,
+          filePath: file.path,
+          fileName: file.originalname,
+          fileSize: file.size,
+          mimeType: file.mimetype,
+          uploadedById: userId,
+          status: InvoiceStatus.EXTRACTED,
+          confidence: 1.0,
+          notes: inv.poReference ? `PO-Referenz: ${inv.poReference}` : undefined,
+          lineItems: {
+            create: inv.lineItems.map((item) => ({
+              position: item.position,
+              description: item.description,
+              quantity: item.quantity,
+              unit: item.unit,
+              unitPrice: item.unitPrice,
+              totalPrice: item.totalPrice,
+              articleNumber: item.articleNumber,
+            })),
+          },
+        },
+        include: { lineItems: { orderBy: { position: 'asc' } } },
+      });
+
+      created.push(invoice);
+    }
+
+    return { message: `${created.length} Rechnungen importiert`, data: created };
+  }
+
+  async bulkDelete(ids: string[]) {
+    await this.prisma.invoiceLineItem.deleteMany({
+      where: { invoiceId: { in: ids } },
+    });
+    const result = await this.prisma.invoice.deleteMany({
+      where: { id: { in: ids } },
+    });
+    return { message: `${result.count} Rechnungen gelöscht` };
+  }
+
+  async bulkArchive(ids: string[]) {
+    const result = await this.prisma.invoice.updateMany({
+      where: { id: { in: ids } },
+      data: { status: InvoiceStatus.ARCHIVED },
+    });
+    return { message: `${result.count} Rechnungen archiviert` };
   }
 
   async reExtract(id: string) {

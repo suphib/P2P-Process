@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { LogIn } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -47,12 +48,19 @@ export default function LoginPage() {
   }
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl text-center">Anmelden</CardTitle>
-        <CardDescription className="text-center">
-          Melden Sie sich mit Ihrer E-Mail und Ihrem Passwort an
-        </CardDescription>
+    <Card className="overflow-hidden">
+      <CardHeader className="space-y-4 pb-2">
+        <div className="flex justify-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <LogIn className="h-8 w-8 text-primary" />
+          </div>
+        </div>
+        <div className="space-y-1">
+          <CardTitle className="text-2xl text-center">Anmelden</CardTitle>
+          <CardDescription className="text-center">
+            MatchInvoice
+          </CardDescription>
+        </div>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">

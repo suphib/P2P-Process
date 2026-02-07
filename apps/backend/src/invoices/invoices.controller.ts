@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Patch,
+  Delete,
   Param,
   Query,
   Body,
@@ -28,6 +29,30 @@ export class InvoicesController {
       throw new BadRequestException('Keine Datei hochgeladen');
     }
     return this.invoicesService.upload(file, userId);
+  }
+
+  @Post('upload-csv')
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadCsv(
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser('id') userId: string,
+  ) {
+    if (!file) {
+      throw new BadRequestException('Keine Datei hochgeladen');
+    }
+    return this.invoicesService.uploadCsv(file, userId);
+  }
+
+  @Post('bulk/delete')
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!ids?.length) throw new BadRequestException('Keine IDs angegeben');
+    return this.invoicesService.bulkDelete(ids);
+  }
+
+  @Patch('bulk/archive')
+  async bulkArchive(@Body('ids') ids: string[]) {
+    if (!ids?.length) throw new BadRequestException('Keine IDs angegeben');
+    return this.invoicesService.bulkArchive(ids);
   }
 
   @Get()

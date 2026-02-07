@@ -1,0 +1,36 @@
+Rechnungs_ID;PO_Referenz;Lieferant;Pos;Artikel_Nr;Beschreibung;Menge;Einheit;Einzelpreis_Netto;Waehrung;Rabatt_Prozent;Steuersatz;Gesamt_Netto_Position;Zusatzkosten_Typ;Zusatzkosten_Betrag
+INV-2001;PO-1001;TechStore GmbH;10;LAP-PRO-16;Laptop Pro 16 Zoll;10;Stk;1250,00;EUR;0;19;12500,00;None;0,00
+INV-2001;PO-1001;TechStore GmbH;20;LAP-DOCK;USB-C Dockingstation;10;Stk;89,90;EUR;0;19;899,00;None;0,00
+INV-2001;PO-1001;TechStore GmbH;30;LAP-MAUS;Ergonomische Maus Bluetooth;10;Stk;34,50;EUR;5;19;327,75;Versandkostenpauschale;25,00
+INV-2002;PO-1002;TechStore GmbH;10;MON-27-4K;Monitor 27 Zoll 4K;15;Stk;469,00;EUR;10;19;6333,00;Speditionskosten;89,00
+INV-2002;PO-1002;TechStore GmbH;20;MON-ARM;Monitorarm schwenkbar;15;Stk;65,00;EUR;0;19;975,00;None;0,00
+INV-2003;PO-1003;Bueromoebel Schmidt KG;10;ERG-STUHL;Buerostuhl Ergonomic Pro;18;Stk;589,00;EUR;15;19;9013,50;None;0,00
+INV-2003;PO-1003;Bueromoebel Schmidt KG;20;ERG-FUSS;Fussstuetze verstellbar;18;Stk;45,00;EUR;0;19;810,00;Lieferung frei Haus;0,00
+INV-2004;PO-1004;ChemieVertrieb Meyer;10;CHEM-IND-5;Industriereiniger 5L Kanister;100;Kan;14,50;EUR;0;19;1450,00;Gefahrgutzuschlag;35,00
+INV-2004;PO-1004;ChemieVertrieb Meyer;20;CHEM-HAND;Handschuhe Nitril Gr. L;480;Paar;0,95;EUR;0;19;456,00;None;0,00
+INV-2005;PO-1005;SafetyFirst Arbeitsschutz;10;SAFE-BRILLE;Schutzbrille UV Standard;200;Stk;4,50;EUR;20;19;720,00;None;0,00
+INV-2005;PO-1005;SafetyFirst Arbeitsschutz;20;SAFE-HELM;Schutzhelm DIN EN 397;200;Stk;15,90;EUR;20;19;2544,00;None;0,00
+INV-2006;PO-1006;Druckhaus Klein OHG;10;DRK-LASER;Laserdrucker Farbe A3;3;Stk;1890,00;EUR;0;19;5670,00;None;0,00
+INV-2006;PO-1006;Druckhaus Klein OHG;20;DRK-TONER;Toner-Set CMYK;10;Set;129,00;EUR;0;19;1290,00;Express-Versand;45,00
+INV-2007;PO-1007;Kabel-Wagner Elektronik;10;KABEL-HDMI;HDMI Kabel 5m Premium;500;Stk;8,20;EUR;30;19;2870,00;None;0,00
+INV-2007;PO-1007;Kabel-Wagner Elektronik;20;KABEL-CAT6;Netzwerkkabel Cat6 10m;500;Stk;4,50;EUR;30;19;1575,00;Sonderrabatt;-50,00
+INV-2008;PO-1008;Werkzeug Weber GmbH;10;TOOL-AKKU;Akkuschrauber 18V ProSet;8;Stk;185,00;EUR;5;19;1406,00;None;0,00
+INV-2008;PO-1008;Werkzeug Weber GmbH;20;TOOL-BITS;Bit-Set 32-teilig;8;Set;22,50;EUR;0;19;180,00;Bearbeitungsgebuehr;12,50
+INV-2009;PO-1009;Licht & Technik Meyer;10;LED-PANEL;LED Panel 60x60 4000K;50;Stk;65,00;EUR;10;19;2925,00;None;0,00
+INV-2009;PO-1009;Licht & Technik Meyer;20;LED-TRAFO;LED Trafo 24V 100W;50;Stk;18,50;EUR;0;19;925,00;Anzahlung-Abzug;-300,00
+INV-2010;PO-1010;ServerHaus Datenmann;10;SRV-RACK;Server-Rack 42HE;2;Stk;2450,00;EUR;0;19;4900,00;None;0,00
+INV-2010;PO-1010;ServerHaus Datenmann;20;SRV-UPS;USV 3000VA Rackmount;2;Stk;1890,00;EUR;0;19;3780,00;None;0,00
+INV-2010;PO-1010;ServerHaus Datenmann;30;SRV-PDU;Steckdosenleiste 16A 8-fach;4;Stk;245,00;EUR;0;19;980,00;Spedition Sondertransport;180,00
+INV-2011;PO-1001;TechStore GmbH;10;LAP-PRO-16;Laptop Pro 16 Zoll;10;Stk;1350,00;EUR;0;19;13500,00;None;0,00
+INV-2012;PO-1003;Bueromoebel-Schmidt;10;ERG-STUHL;Ergonomic Buerostuhl Pro;5;Stk;589,00;EUR;15;19;2503,25;None;0,00
+INV-2013;;Unbekannter Lieferant XYZ;10;MISC-01;Diverse Bueromaterialien;1;Pauschal;2500,00;EUR;0;19;2500,00;None;0,00
+INV-2014;PO-1002;TechStore GmbH;10;MON-27-4K;Monitor 27 Zoll 4K UHD;15;Stk;449,00;EUR;10;7;6061,50;None;0,00
+INV-2015;PO-1004;ChemieVertrieb Meyer GmbH;10;CHEM-IND-5;Industriereiniger 5L;100;Kan;12,90;EUR;0;19;1290,00;None;0,00
+INV-2015;PO-1004;ChemieVertrieb Meyer GmbH;20;CHEM-HAND;Handschuhe Nitril L;500;Paar;0,85;EUR;0;19;425,00;None;0,00
+INV-2016;PO-1007;Wagner Kabelwerk;10;KABEL-HDMI;HDMI-Kabel 5 Meter Premium Gold;250;Stk;8,20;EUR;30;19;1435,00;None;0,00
+INV-2017;PO-1006;Druckhaus Klein;10;DRK-LASER;Farblaserdrucker A3 Profi;3;Stk;2100,00;EUR;0;7;6300,00;None;0,00
+INV-2018;PO-1009;Licht+Technik Meyer;10;LED-PANEL;LED Panel 60x60 4000K warmweiss;50;Stk;59,90;EUR;10;19;2695,50;None;0,00
+INV-2018;PO-1009;Licht+Technik Meyer;20;LED-TRAFO;LED Trafo 24V/100W dimmbar;45;Stk;21,00;EUR;0;19;945,00;None;0,00
+INV-2019;PO-1008;Werkzeug-Weber;10;TOOL-AKKU;Akkuschrauber V18 Professional Set;8;Stk;185,00;EUR;5;0;1406,00;None;0,00
+INV-2020;PO-1005;Safety First GmbH;10;SAFE-BRILLE;UV-Schutzbrille Standard;200;Stk;5,50;EUR;20;19;880,00;None;0,00
+INV-2020;PO-1005;Safety First GmbH;20;SAFE-HELM;Bauhelm DIN EN 397;150;Stk;15,90;EUR;20;19;1908,00;None;0,00

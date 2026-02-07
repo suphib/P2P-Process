@@ -205,7 +205,7 @@ export default function MatchingPage() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[200px]">
+          <SelectTrigger className="w-full sm:w-[200px]">
             <SelectValue placeholder="Status filtern" />
           </SelectTrigger>
           <SelectContent>

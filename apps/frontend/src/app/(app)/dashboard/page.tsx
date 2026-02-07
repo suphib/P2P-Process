@@ -86,82 +86,80 @@ export default function DashboardPage() {
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Rechnungen gesamt
-            </CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <div className="text-2xl font-bold">
-                {summary?.totalInvoices ?? 0}
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-3">
+                <FileText className="h-6 w-6 text-primary" />
               </div>
-            )}
+              {isLoading ? (
+                <Skeleton className="h-8 w-20 mb-1" />
+              ) : (
+                <div className="text-3xl font-bold">{summary?.totalInvoices ?? 0}</div>
+              )}
+              <p className="text-sm text-muted-foreground">Rechnungen gesamt</p>
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Ausstehend</CardTitle>
-            <Clock className="h-4 w-4 text-amber-500" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold text-amber-600">
-                  {summary?.pendingInvoices ?? 0}
-                </div>
-                {summary && summary.totalInvoices > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {((summary.pendingInvoices / summary.totalInvoices) * 100).toFixed(0)}% aller Rechnungen
-                  </p>
-                )}
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Genehmigt</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold text-green-600">
-                  {summary?.approvedInvoices ?? 0}
-                </div>
-                {summary && summary.totalInvoices > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {((summary.approvedInvoices / summary.totalInvoices) * 100).toFixed(0)}% Genehmigungsrate
-                  </p>
-                )}
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Gesamtbetrag</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <div className="text-2xl font-bold">
-                {formatCurrency(summary?.totalAmount ?? 0)}
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 mb-3">
+                <Clock className="h-6 w-6 text-amber-600" />
               </div>
-            )}
+              {isLoading ? (
+                <Skeleton className="h-8 w-20 mb-1" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-amber-600">{summary?.pendingInvoices ?? 0}</div>
+                  {summary && summary.totalInvoices > 0 && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {((summary.pendingInvoices / summary.totalInvoices) * 100).toFixed(0)}% aller Rechnungen
+                    </p>
+                  )}
+                </>
+              )}
+              <p className="text-sm text-muted-foreground">Ausstehend</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-3">
+                <CheckCircle2 className="h-6 w-6 text-green-600" />
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-8 w-20 mb-1" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-green-600">{summary?.approvedInvoices ?? 0}</div>
+                  {summary && summary.totalInvoices > 0 && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {((summary.approvedInvoices / summary.totalInvoices) * 100).toFixed(0)}% Genehmigungsrate
+                    </p>
+                  )}
+                </>
+              )}
+              <p className="text-sm text-muted-foreground">Genehmigt</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-3">
+                <DollarSign className="h-6 w-6 text-primary" />
+              </div>
+              {isLoading ? (
+                <Skeleton className="h-8 w-28 mb-1" />
+              ) : (
+                <div className="text-3xl font-bold">{formatCurrency(summary?.totalAmount ?? 0)}</div>
+              )}
+              <p className="text-sm text-muted-foreground">Gesamtbetrag</p>
+            </div>
           </CardContent>
         </Card>
       </div>

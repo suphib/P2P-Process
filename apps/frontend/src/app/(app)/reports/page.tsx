@@ -118,7 +118,7 @@ export default function ReportsPage() {
       <div>
         <h2 className="text-xl font-semibold">Reports</h2>
         <p className="text-sm text-muted-foreground">
-          Übersicht und Analysen Ihres Procure-to-Pay Prozesses
+          Übersicht und Analysen Ihres MatchInvoice Prozesses
         </p>
       </div>
 

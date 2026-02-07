@@ -23,6 +23,7 @@ enum InvoiceStatus {
   APPROVED
   REJECTED
   PAID
+  ARCHIVED
 }
 
 enum PurchaseOrderStatus {
@@ -31,6 +32,7 @@ enum PurchaseOrderStatus {
   FULLY_MATCHED
   CLOSED
   CANCELLED
+  ARCHIVED
 }
 
 enum MatchType {
@@ -127,7 +129,18 @@ model PurchaseOrder {
   status        PurchaseOrderStatus @default(ACTIVE)
   department    String?
   costCenter    String?
+  costCarrier   String?
   budgetCode    String?
+  budgetYear    Int?
+  incoterms     String?
+  freightRule   String?
+  paymentTerms  String?
+  discountDays  Int?
+  discountPct   Decimal?            @db.Decimal(5, 2)
+  contactPerson String?
+  frameworkContract String?
+  approvedBy    String?
+  advancePayment Boolean?
   sourceFile    String?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
@@ -149,6 +162,15 @@ model PurchaseOrderLineItem {
   unitPrice       Decimal @db.Decimal(12, 2)
   totalPrice      Decimal @db.Decimal(12, 2)
   articleNumber   String?
+  vatRate         String?
+  discountPct     String?
+  warehouse       String?
+  customsTariff   String?
+  countryOfOrigin String?
+  hazardous       Boolean?
+  warrantyMonths  Int?
+  glAccount       String?
+  packagingAllowed Boolean?
 
   purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
 
